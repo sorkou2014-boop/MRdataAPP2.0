@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>蝦皮賣場營運小工具</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #1d2430;
+      --muted: #667085;
+      --line: #d9dee7;
+      --brand: #ee4d2d;
+      --brand-dark: #c83b21;
+      --green: #0f8b62;
+      --yellow: #fff7df;
+      --radius: 8px;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin: 0 0 4px;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .tab.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: white;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 460px) 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .panel h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin: 12px 0 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      font: inherit;
+      background: white;
+      color: var(--ink);
+    }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .actions, .mini-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .mini-actions {
+      margin-top: 8px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: white;
+      color: var(--ink);
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    button.primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: white;
+    }
+
+    button.primary:hover { background: var(--brand-dark); }
+
+    button.small {
+      padding: 7px 9px;
+      font-size: 13px;
+    }
+
+    button.danger {
+      color: #b42318;
+    }
+
+    .output {
+      white-space: pre-wrap;
+      background: #fbfcfe;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px;
+      min-height: 70px;
+      font-size: 14px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .section-title h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .custom-field {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-top: 12px;
+      background: #fbfcfe;
+    }
+
+    .custom-field label {
+      margin-top: 0;
+    }
+
+    .hint {
+      background: var(--yellow);
+      border: 1px solid #f4d58d;
+      border-radius: 6px;
+      padding: 10px;
+      color: #6f4e00;
+      font-size: 14px;
+      margin-top: 12px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fbfcfe;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 22px;
+    }
+
+    .good { color: var(--green); }
+    .warn { color: #b45309; }
+    .bad { color: #b42318; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      overflow: hidden;
+      border-radius: var(--radius);
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f0f3f8;
+      font-size: 13px;
+    }
+
+    .status {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 860px) {
+      main { padding: 14px; }
+      .grid, .row, .metrics {
+        grid-template-columns: 1fr;
+      }
+      header { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>蝦皮賣場營運小工具</h1>
+    <p class="sub">商品文案、定價試算、日本扭蛋對照表、收益清單，一頁完成。</p>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="工具切換">
+      <button class="tab active" data-tab="copy">商品文案</button>
+      <button class="tab" data-tab="pricing">定價試算</button>
+      <button class="tab" data-tab="profit">收益清單</button>
+      <button class="tab" data-tab="service">客服/訂單</button>
+      <button class="tab" data-tab="backup">資料備份</button>
+    </nav>
+
+    <section id="copy" class="view active">
+      <div class="grid">
+        <div class="panel">
+          <h2>商品資料</h2>
+          <label for="productName">商品名稱</label>
+          <input id="productName" value="全新扭蛋-寶可夢">
+
+          <div class="row">
+            <div>
+              <label for="condition">商品狀態</label>
+              <select id="condition">
+                <option>全新現貨</option>
+                <option>全新預購</option>
+                <option>二手良品</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="custom-field" data-field="keyword">
+            <label for="keywordSelect">補充關鍵字</label>
+            <select id="keywordSelect"></select>
+            <textarea id="keywordText"></textarea>
+            <div class="mini-actions">
+              <button class="small" data-add-field="keyword">新增選項</button>
+              <button class="small" data-update-field="keyword">更新目前選項</button>
+              <button class="small danger" data-delete-field="keyword">刪除目前選項</button>
+            </div>
+          </div>
+
+          <div class="custom-field" data-field="productType">
+            <label for="productTypeSelect">商品類型</label>
+            <select id="productTypeSelect"></select>
+            <textarea id="productTypeText"></textarea>
+            <div class="mini-actions">
+              <button class="small" data-add-field="productType">新增選項</button>
+              <button class="small" data-update-field="productType">更新目前選項</button>
+              <button class="small danger" data-delete-field="productType">刪除目前選項</button>
+            </div>
+          </div>
+
+          <div class="custom-field" data-field="source">
+            <label for="sourceSelect">來源/產地</label>
+            <select id="sourceSelect"></select>
+            <textarea id="sourceText"></textarea>
+            <div class="mini-actions">
+              <button class="small" data-add-field="source">新增選項</button>
+              <button class="small" data-update-field="source">更新目前選項</button>
+              <button class="small danger" data-delete-field="source">刪除目前選項</button>
+            </div>
+          </div>
+
+          <div class="custom-field" data-field="rules">
+            <label for="rulesSelect">注意事項</label>
+            <select id="rulesSelect"></select>
+            <textarea id="rulesText"></textarea>
+            <div class="mini-actions">
+              <button class="small" data-add-field="rules">新增選項</button>
+              <button class="small" data-update-field="rules">更新目前選項</button>
+              <button class="small danger" data-delete-field="rules">刪除目前選項</button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="generateCopy">產生文案</button>
+            <button id="resetDefaults">恢復預設選項</button>
+          </div>
+          <p class="hint">下拉選單選到不同模板時，下方文字可以直接修改；「新增選項」會另存一筆新模板，「更新目前選項」才會覆蓋目前選到的模板。</p>
+        </div>
+
+        <div class="panel">
+          <h2>產出結果</h2>
+          <div class="section-title">
+            <h3>商品標題</h3>
+            <button class="small" data-copy="titleOut">複製</button>
+          </div>
+          <div id="titleOut" class="output"></div>
+
+          <div class="section-title">
+            <h3>商品描述</h3>
+            <button class="small" data-copy="descOut">複製</button>
+          </div>
+          <div id="descOut" class="output"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="view">
+      <div class="grid">
+        <div class="panel">
+          <h2>定價資料</h2>
+          <div class="row">
+            <div>
+              <label for="modeSelect">設定模式</label>
+              <select id="modeSelect">
+                <option value="0">模式 1</option>
+                <option value="1">模式 2</option>
+                <option value="2">模式 3</option>
+                <option value="3">模式 4</option>
+                <option value="4">模式 5</option>
+              </select>
+            </div>
+            <div>
+              <label for="modeName">模式名稱</label>
+              <input id="modeName" value="國外一般">
+            </div>
+          </div>
+          <div class="mini-actions">
+            <button class="small" id="saveMode">儲存目前模式</button>
+            <button class="small" id="loadMode">載入模式</button>
+            <button class="small" id="applyOverseas">套用國外建議</button>
+            <button class="small" id="applyDomestic">套用國內建議</button>
+            <button class="small" id="applyPrivate">套用私人代購</button>
+          </div>
+          <div class="row">
+            <div>
+              <label for="purchaseAmount">採購金額</label>
+              <input id="purchaseAmount" type="number" value="800">
+            </div>
+            <div>
+              <label for="purchaseRate">當天購入匯率</label>
+              <input id="purchaseRate" type="number" step="0.0001" value="0.21">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="cardMultiplier">刷卡手續費倍率</label>
+              <input id="cardMultiplier" type="number" step="0.01" value="1.05">
+            </div>
+            <div>
+              <label for="safeRate">安全匯率</label>
+              <input id="safeRate" type="number" value="0" readonly>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="productCost">商品成本</label>
+              <input id="productCost" type="number" value="0" readonly>
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="proxyFee">代購費</label>
+              <input id="proxyFee" type="number" value="5">
+            </div>
+            <div>
+              <label for="packageCost">包材</label>
+              <input id="packageCost" type="number" value="8">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="targetMargin">淨利率 %</label>
+              <input id="targetMargin" type="number" value="15">
+            </div>
+            <div>
+              <label for="platformRate">平台抽成 %</label>
+              <input id="platformRate" type="number" value="8">
+            </div>
+          </div>
+          <p class="hint">個人建議：刷卡手續費倍率可用國外 1.05、國內刷卡 1、國外私人代購 1.02、扭蛋 1.03；淨利率可用國外 15%、國內 10%、私人 2%；國外代購費可抓 5 元；包材可抓紙箱 8 元、無紙箱 5 元、賣貨便 2 元。</p>
+          <div class="actions">
+            <button class="primary" id="calcPrice">重新計算</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>試算結果</h2>
+          <div class="metrics">
+            <div class="metric"><span>有平台費寄送</span><strong id="shipPlatformPrice">$0</strong></div>
+            <div class="metric"><span>無平台費寄送</span><strong id="shipNoPlatformPrice">$0</strong></div>
+            <div class="metric"><span>面交</span><strong id="meetupPrice">$0</strong></div>
+            <div class="metric"><span>商品成本</span><strong id="costOut">$0</strong></div>
+          </div>
+          <div class="section-title">
+            <h3>建議售價比較及利潤</h3>
+            <button class="small" data-copy="pricingAdvice">複製</button>
+          </div>
+          <div id="pricingAdvice" class="output"></div>
+          <div class="section-title">
+            <h3>日本扭蛋售價對照表</h3>
+          </div>
+          <div class="row">
+            <div>
+              <label for="capsuleRate">扭蛋購入匯率</label>
+              <input id="capsuleRate" type="number" step="0.0001" value="0.21">
+            </div>
+            <div>
+              <label for="capsuleMultiplier">扭蛋倍率</label>
+              <input id="capsuleMultiplier" type="number" step="0.01" value="1.03">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="capsuleProxyFee">扭蛋代購費</label>
+              <input id="capsuleProxyFee" type="number" value="5">
+            </div>
+            <div>
+              <label for="capsulePackageCost">扭蛋包材</label>
+              <input id="capsulePackageCost" type="number" value="5">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="capsuleMargin">扭蛋淨利率 %</label>
+              <input id="capsuleMargin" type="number" value="15">
+            </div>
+            <div>
+              <label for="capsulePlatformRate">扭蛋平台抽成 %</label>
+              <input id="capsulePlatformRate" type="number" value="8">
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th>日幣成本</th><th>商品成本</th><th>有平台費</th><th>利潤</th><th>無平台費</th><th>利潤</th><th>面交</th><th>利潤</th></tr>
+            </thead>
+            <tbody id="capsuleTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="profit" class="view">
+      <div class="grid">
+        <div class="panel">
+          <h2>新增收益紀錄</h2>
+          <label for="saleItem">商品/備註</label>
+          <input id="saleItem" value="寶可夢扭蛋">
+          <div class="row">
+            <div>
+              <label for="salePrice">賣出售價</label>
+              <input id="salePrice" type="number" value="260">
+            </div>
+            <div>
+              <label for="receivedAmount">實收金額</label>
+              <input id="receivedAmount" type="number" value="240">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label for="saleCost">成本</label>
+              <input id="saleCost" type="number" value="0">
+            </div>
+            <div>
+              <label for="saleProfit">預估賺多少</label>
+              <input id="saleProfit" type="number" value="0" readonly>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="primary" id="addSale">加入紀錄</button>
+            <button id="usePricingCost">帶入目前商品成本</button>
+            <button class="danger" id="clearSales">清空收益清單</button>
+          </div>
+          <p class="hint">「實收金額」建議填扣掉平台費、折扣、活動後實際入帳或你估算會收到的金額，收益會用實收金額減成本。</p>
+        </div>
+
+        <div class="panel">
+          <h2>收益總計</h2>
+          <div class="metrics">
+            <div class="metric"><span>筆數</span><strong id="salesCount">0</strong></div>
+            <div class="metric"><span>售價合計</span><strong id="salesTotal">$0</strong></div>
+            <div class="metric"><span>實收合計</span><strong id="receivedTotal">$0</strong></div>
+            <div class="metric"><span>利潤合計</span><strong id="profitTotal">$0</strong></div>
+          </div>
+          <div class="section-title">
+            <h3>近期紀錄</h3>
+          </div>
+          <table>
+            <thead>
+              <tr><th>日期</th><th>商品/備註</th><th>售價</th><th>實收</th><th>成本</th><th>利潤</th><th></th></tr>
+            </thead>
+            <tbody id="salesTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="service" class="view">
+      <div class="grid">
+        <div class="panel">
+          <h2>每日客服/訂單節奏</h2>
+          <table>
+            <thead>
+              <tr><th>時間</th><th>要檢查的事</th><th>狀態</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>早上</td><td>檢查未讀聊聊、待付款、待出貨、取消申請</td><td><span class="status">必做</span></td></tr>
+              <tr><td>中午</td><td>回覆新訊息、確認急單、整理今日包貨清單</td><td><span class="status">建議</span></td></tr>
+              <tr><td>出貨前</td><td>核對商品款式、數量、買家備註、寄件資料</td><td><span class="status">必做</span></td></tr>
+              <tr><td>晚上</td><td>再掃一次聊聊與新訂單，避免隔夜漏訊息</td><td><span class="status">必做</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel">
+          <h2>快捷回覆模板</h2>
+          <div class="section-title">
+            <h3>確認庫存</h3>
+            <button class="small" data-copy="replyStock">複製</button>
+          </div>
+          <div id="replyStock" class="output">您好，目前這款還有現貨，可以直接下單。若需要確認實拍或指定款式，也可以先跟我說，我幫您確認後再出貨。</div>
+
+          <div class="section-title">
+            <h3>出貨提醒</h3>
+            <button class="small" data-copy="replyShip">複製</button>
+          </div>
+          <div id="replyShip" class="output">您好，訂單已收到，會依照訂單順序盡快安排出貨。出貨前會妥善包裝，感謝您的耐心等候。</div>
+
+          <div class="section-title">
+            <h3>款式確認</h3>
+            <button class="small" data-copy="replyStyle">複製</button>
+          </div>
+          <div id="replyStyle" class="output">您好，扭蛋/盒玩款式以現貨為主。若有想要的指定款，請先傳訊息確認庫存，確認後再下單會比較準確。</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="backup" class="view">
+      <div class="grid">
+        <div class="panel">
+          <h2>跨裝置資料備份</h2>
+          <div class="actions">
+            <button class="primary" id="exportData">產生備份碼</button>
+            <button id="importData">套用備份碼</button>
+            <button id="clearBackupText">清空</button>
+          </div>
+          <label for="backupText">備份碼</label>
+          <textarea id="backupText" placeholder="按「產生備份碼」後，把這段文字存到雲端筆記、LINE 或寄給自己。換電腦或手機時貼回這裡，再按「套用備份碼」。"></textarea>
+          <p class="hint">備份碼會包含文案下拉選項、5 組定價模式、收益清單。商品資料目前仍存在各裝置瀏覽器中，換裝置時請用備份碼轉移。</p>
+        </div>
+
+        <div class="panel">
+          <h2>手機/其他電腦開啟方式</h2>
+          <div class="output">方法 1：把 shopee-tool.html 放到雲端硬碟，其他裝置下載後用瀏覽器開啟。
+
+方法 2：把 shopee-tool.html 上傳到 GitHub Pages、Netlify、Vercel 這類靜態網頁服務，之後就能用網址開啟。
+
+注意：如果只是把 HTML 複製到另一台裝置，工具可以使用，但原本存在瀏覽器裡的模板、模式和收益紀錄不會自動同步。請用左邊的備份碼轉移。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const storageKey = "shopee-tool-options-v2";
+    const salesStorageKey = "shopee-tool-sales-v1";
+    const priceModesStorageKey = "shopee-tool-price-modes-v1";
+
+    const defaultOptions = {
+      productType: [
+        "扭蛋盒玩",
+        "景品公仔",
+        "動漫周邊",
+        "收藏卡/小卡"
+      ],
+      keyword: [
+        "Pokemon 收藏公仔 轉蛋 玩具擺飾",
+        "寶可夢 扭蛋 盒玩 公仔 收藏",
+        "日本帶回 現貨 轉蛋 桌面擺飾"
+      ],
+      source: [
+        "日本/韓國帶回",
+        "日本當地購入",
+        "韓國當地購入",
+        "台灣現貨"
+      ],
+      rules: [
+        "扭蛋盒玩類商品可能有原廠塗裝差異、小刮痕、接縫或包裝痕跡，屬正常現象。若需確認款式或實拍照片，歡迎先聊聊。",
+        "若為隨機款，出貨款式以現貨為主；若可挑款，請先聊聊確認庫存後再下單。",
+        "商品售出後，除重大瑕疵外，不接受因款式、色差、個人觀感等原因退換。"
+      ]
+    };
+
+    let optionStore = loadOptions();
+    let sales = loadSales();
+    let priceModes = loadPriceModes();
+
+    function loadOptions() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        return saved ? { ...defaultOptions, ...saved } : cloneDefaults();
+      } catch {
+        return cloneDefaults();
+      }
+    }
+
+    function cloneDefaults() {
+      return JSON.parse(JSON.stringify(defaultOptions));
+    }
+
+    function saveOptions() {
+      localStorage.setItem(storageKey, JSON.stringify(optionStore));
+    }
+
+    function loadSales() {
+      try {
+        return JSON.parse(localStorage.getItem(salesStorageKey)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSales() {
+      localStorage.setItem(salesStorageKey, JSON.stringify(sales));
+    }
+
+    function defaultPriceMode() {
+      return {
+        modeName: "國外一般",
+        purchaseAmount: 800,
+        purchaseRate: 0.21,
+        cardMultiplier: 1.05,
+        proxyFee: 5,
+        packageCost: 8,
+        targetMargin: 15,
+        platformRate: 8,
+        capsuleRate: 0.21,
+        capsuleMultiplier: 1.03,
+        capsuleProxyFee: 5,
+        capsulePackageCost: 5,
+        capsuleMargin: 15,
+        capsulePlatformRate: 8
+      };
+    }
+
+    function loadPriceModes() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(priceModesStorageKey));
+        if (Array.isArray(saved) && saved.length === 5) return saved;
+      } catch {}
+      return Array.from({ length: 5 }, (_, index) => ({
+        ...defaultPriceMode(),
+        modeName: `模式 ${index + 1}`
+      }));
+    }
+
+    function savePriceModes() {
+      localStorage.setItem(priceModesStorageKey, JSON.stringify(priceModes));
+    }
+
+    function exportAllData() {
+      const backup = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        optionStore,
+        priceModes,
+        sales
+      };
+      $("backupText").value = JSON.stringify(backup, null, 2);
+    }
+
+    function importAllData() {
+      let backup;
+      try {
+        backup = JSON.parse($("backupText").value);
+      } catch {
+        alert("備份碼格式不正確，請確認有完整貼上。");
+        return;
+      }
+
+      if (!backup || typeof backup !== "object") {
+        alert("備份碼內容不正確。");
+        return;
+      }
+
+      optionStore = backup.optionStore ? { ...cloneDefaults(), ...backup.optionStore } : optionStore;
+      priceModes = Array.isArray(backup.priceModes) && backup.priceModes.length === 5 ? backup.priceModes : priceModes;
+      sales = Array.isArray(backup.sales) ? backup.sales : sales;
+
+      saveOptions();
+      savePriceModes();
+      saveSales();
+      renderAllFields();
+      calcPrice();
+      renderSales();
+      generateCopy();
+      alert("資料已匯入完成。");
+    }
+
+    function money(value) {
+      return "$" + Math.round(Number(value || 0)).toLocaleString("zh-TW");
+    }
+
+    function fieldIds(field) {
+      return {
+        select: `${field}Select`,
+        text: `${field}Text`
+      };
+    }
+
+    function renderField(field, selectedIndex = 0) {
+      const ids = fieldIds(field);
+      const select = $(ids.select);
+      const text = $(ids.text);
+      select.innerHTML = optionStore[field].map((item, index) => `<option value="${index}">${escapeHtml(item.slice(0, 48))}${item.length > 48 ? "..." : ""}</option>`).join("");
+      select.value = String(Math.min(selectedIndex, optionStore[field].length - 1));
+      text.value = optionStore[field][Number(select.value || 0)] || "";
+    }
+
+    function renderAllFields() {
+      Object.keys(defaultOptions).forEach(renderField);
+    }
+
+    function getFieldValue(field) {
+      return $(fieldIds(field).text).value.trim();
+    }
+
+    function addField(field) {
+      const ids = fieldIds(field);
+      const text = $(ids.text);
+      const value = text.value.trim();
+      if (!value) return;
+
+      optionStore[field].push(value);
+      saveOptions();
+      renderField(field, optionStore[field].length - 1);
+      generateCopy();
+    }
+
+    function updateField(field) {
+      const ids = fieldIds(field);
+      const select = $(ids.select);
+      const text = $(ids.text);
+      const value = text.value.trim();
+      if (!value) return;
+
+      const selectedIndex = Number(select.value);
+      if (Number.isInteger(selectedIndex) && optionStore[field][selectedIndex] !== undefined) {
+        optionStore[field][selectedIndex] = value;
+        renderField(field, selectedIndex);
+      }
+
+      saveOptions();
+      generateCopy();
+    }
+
+    function deleteField(field) {
+      const ids = fieldIds(field);
+      const select = $(ids.select);
+      const index = Number(select.value || 0);
+      if (optionStore[field].length <= 1) {
+        $(ids.text).value = "";
+        optionStore[field] = [""];
+      } else {
+        optionStore[field].splice(index, 1);
+      }
+      saveOptions();
+      renderField(field, Math.max(0, index - 1));
+      generateCopy();
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    function generateCopy() {
+      const name = $("productName").value.trim() || "商品名稱";
+      const source = getFieldValue("source") || "日本/韓國帶回";
+      const condition = $("condition").value;
+      const keyword = getFieldValue("keyword");
+      const rules = getFieldValue("rules");
+      const cleanName = name.replace(/[-_]/g, " ").replace(/\s+/g, " ").trim();
+
+      $("titleOut").textContent = `${condition} ${cleanName} ${source} ${keyword}`.trim();
+
+      $("descOut").textContent =
+`【商品介紹】
+${condition} ${cleanName}，${source}。
+
+【商品資訊】
+商品狀態：${condition}
+商品來源：${source}
+
+【下單提醒】
+${rules || "如需確認款式或實拍照片，歡迎先聊聊詢問。"}
+
+出貨前會妥善包裝，請放心下單。`;
+    }
+
+    function getPricingInputs() {
+      const purchaseRate = Number($("purchaseRate").value || 0);
+      const cardMultiplier = Number($("cardMultiplier").value || 1);
+      const safeRate = purchaseRate * cardMultiplier;
+      const purchaseAmount = Number($("purchaseAmount").value || 0);
+      const productCost = purchaseAmount * safeRate;
+      return {
+        modeName: $("modeName").value.trim() || "未命名模式",
+        purchaseAmount,
+        purchaseRate,
+        cardMultiplier,
+        safeRate,
+        productCost,
+        proxyFee: Number($("proxyFee").value || 0),
+        packageCost: Number($("packageCost").value || 0),
+        targetMargin: Number($("targetMargin").value || 0) / 100,
+        platformRate: Number($("platformRate").value || 0) / 100,
+        capsuleRate: Number($("capsuleRate").value || 0),
+        capsuleMultiplier: Number($("capsuleMultiplier").value || 1),
+        capsuleProxyFee: Number($("capsuleProxyFee").value || 0),
+        capsulePackageCost: Number($("capsulePackageCost").value || 0),
+        capsuleMargin: Number($("capsuleMargin").value || 0) / 100,
+        capsulePlatformRate: Number($("capsulePlatformRate").value || 0) / 100
+      };
+    }
+
+    function setPricingInputs(mode) {
+      Object.entries(mode).forEach(([key, value]) => {
+        if ($(key)) $(key).value = value;
+      });
+      calcPrice();
+    }
+
+    function collectMode() {
+      const inputs = getPricingInputs();
+      return {
+        modeName: inputs.modeName,
+        purchaseAmount: inputs.purchaseAmount,
+        purchaseRate: inputs.purchaseRate,
+        cardMultiplier: inputs.cardMultiplier,
+        proxyFee: inputs.proxyFee,
+        packageCost: inputs.packageCost,
+        targetMargin: Math.round(inputs.targetMargin * 1000) / 10,
+        platformRate: Math.round(inputs.platformRate * 1000) / 10,
+        capsuleRate: inputs.capsuleRate,
+        capsuleMultiplier: inputs.capsuleMultiplier,
+        capsuleProxyFee: inputs.capsuleProxyFee,
+        capsulePackageCost: inputs.capsulePackageCost,
+        capsuleMargin: Math.round(inputs.capsuleMargin * 1000) / 10,
+        capsulePlatformRate: Math.round(inputs.capsulePlatformRate * 1000) / 10
+      };
+    }
+
+    function calcSuggestedPrices(cost, proxyFee, packageCost, margin, platformRate) {
+      return {
+        shipPlatform: (cost + proxyFee + packageCost) / Math.max(0.01, 1 - margin - platformRate),
+        shipNoPlatform: (cost + proxyFee + packageCost) / Math.max(0.01, 1 - margin),
+        meetup: (cost + proxyFee) / Math.max(0.01, 1 - margin)
+      };
+    }
+
+    function calcProfitByScenario(price, cost, proxyFee, packageCost, platformRate, scenario) {
+      if (scenario === "shipPlatform") return price - (price * platformRate) - cost - proxyFee - packageCost;
+      if (scenario === "shipNoPlatform") return price - cost - proxyFee - packageCost;
+      return price - cost - proxyFee;
+    }
+
+    function calcSuggestedProfits(prices, cost, proxyFee, packageCost, platformRate) {
+      return {
+        shipPlatform: calcProfitByScenario(prices.shipPlatform, cost, proxyFee, packageCost, platformRate, "shipPlatform"),
+        shipNoPlatform: calcProfitByScenario(prices.shipNoPlatform, cost, proxyFee, packageCost, platformRate, "shipNoPlatform"),
+        meetup: calcProfitByScenario(prices.meetup, cost, proxyFee, packageCost, platformRate, "meetup")
+      };
+    }
+
+    function percent(value) {
+      return `${Math.round(value * 1000) / 10}%`;
+    }
+
+    function renderCapsuleTable() {
+      const inputs = getPricingInputs();
+      const safeRate = inputs.capsuleRate * inputs.capsuleMultiplier;
+      const yenValues = [300, 400, 500, 600, 800, 1000];
+      $("capsuleTable").innerHTML = yenValues.map((yen) => {
+        const cost = yen * safeRate;
+        const prices = calcSuggestedPrices(cost, inputs.capsuleProxyFee, inputs.capsulePackageCost, inputs.capsuleMargin, inputs.capsulePlatformRate);
+        const profits = calcSuggestedProfits(prices, cost, inputs.capsuleProxyFee, inputs.capsulePackageCost, inputs.capsulePlatformRate);
+        return `<tr>
+          <td>${yen.toLocaleString("zh-TW")} 日幣</td>
+          <td>${money(cost)}</td>
+          <td>${money(prices.shipPlatform)}</td>
+          <td>${money(profits.shipPlatform)}</td>
+          <td>${money(prices.shipNoPlatform)}</td>
+          <td>${money(profits.shipNoPlatform)}</td>
+          <td>${money(prices.meetup)}</td>
+          <td>${money(profits.meetup)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function calcPrice() {
+      const inputs = getPricingInputs();
+      const prices = calcSuggestedPrices(inputs.productCost, inputs.proxyFee, inputs.packageCost, inputs.targetMargin, inputs.platformRate);
+      const profits = calcSuggestedProfits(prices, inputs.productCost, inputs.proxyFee, inputs.packageCost, inputs.platformRate);
+
+      $("safeRate").value = inputs.safeRate ? Math.round(inputs.safeRate * 10000) / 10000 : 0;
+      $("productCost").value = inputs.productCost ? Math.round(inputs.productCost) : 0;
+      $("shipPlatformPrice").textContent = money(prices.shipPlatform);
+      $("shipNoPlatformPrice").textContent = money(prices.shipNoPlatform);
+      $("meetupPrice").textContent = money(prices.meetup);
+      $("costOut").textContent = money(inputs.productCost);
+
+      $("pricingAdvice").textContent =
+`安全匯率：${inputs.purchaseRate} x ${inputs.cardMultiplier} = ${$("safeRate").value}
+商品成本：${inputs.purchaseAmount.toLocaleString("zh-TW")} x ${$("safeRate").value} = ${money(inputs.productCost)}
+
+建議售價：
+有平台費寄送：${money(prices.shipPlatform)}
+無平台費寄送：${money(prices.shipNoPlatform)}
+面交：${money(prices.meetup)}
+
+建議售價利潤：
+有平台費寄送利潤：${money(profits.shipPlatform)}
+無平台費寄送利潤：${money(profits.shipNoPlatform)}
+面交利潤：${money(profits.meetup)}
+
+目前條件：
+代購費：${money(inputs.proxyFee)}
+包材：${money(inputs.packageCost)}
+淨利率：${percent(inputs.targetMargin)}
+平台抽成：${percent(inputs.platformRate)}`;
+      renderCapsuleTable();
+      updateSaleProfit();
+    }
+
+    function updateSaleProfit() {
+      const received = Number($("receivedAmount").value || 0);
+      const cost = Number($("saleCost").value || 0);
+      $("saleProfit").value = Math.round(received - cost);
+    }
+
+    function addSale() {
+      const item = $("saleItem").value.trim() || "未命名商品";
+      const price = Number($("salePrice").value || 0);
+      const received = Number($("receivedAmount").value || 0);
+      const cost = Number($("saleCost").value || 0);
+      sales.unshift({
+        id: Date.now(),
+        date: new Date().toLocaleDateString("zh-TW"),
+        item,
+        price,
+        received,
+        cost,
+        profit: received - cost
+      });
+      saveSales();
+      renderSales();
+    }
+
+    function deleteSale(id) {
+      sales = sales.filter((sale) => sale.id !== id);
+      saveSales();
+      renderSales();
+    }
+
+    function renderSales() {
+      const totals = sales.reduce((acc, sale) => {
+        acc.price += sale.price;
+        acc.received += sale.received;
+        acc.profit += sale.profit;
+        return acc;
+      }, { price: 0, received: 0, profit: 0 });
+
+      $("salesCount").textContent = sales.length;
+      $("salesTotal").textContent = money(totals.price);
+      $("receivedTotal").textContent = money(totals.received);
+      $("profitTotal").textContent = money(totals.profit);
+      $("profitTotal").className = totals.profit >= 0 ? "good" : "bad";
+
+      $("salesTable").innerHTML = sales.length ? sales.map((sale) => `
+        <tr>
+          <td>${escapeHtml(sale.date)}</td>
+          <td>${escapeHtml(sale.item)}</td>
+          <td>${money(sale.price)}</td>
+          <td>${money(sale.received)}</td>
+          <td>${money(sale.cost)}</td>
+          <td class="${sale.profit >= 0 ? "good" : "bad"}">${money(sale.profit)}</td>
+          <td><button class="small danger" data-delete-sale="${sale.id}">刪除</button></td>
+        </tr>
+      `).join("") : `<tr><td colspan="7">尚無紀錄</td></tr>`;
+    }
+
+    document.querySelectorAll(".tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((tab) => tab.classList.remove("active"));
+        document.querySelectorAll(".view").forEach((view) => view.classList.remove("active"));
+        button.classList.add("active");
+        $(button.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("[data-field]").forEach((fieldWrap) => {
+      const field = fieldWrap.dataset.field;
+      const ids = fieldIds(field);
+      $(ids.select).addEventListener("change", () => {
+        $(ids.text).value = optionStore[field][Number($(ids.select).value || 0)] || "";
+        generateCopy();
+      });
+      $(ids.text).addEventListener("input", generateCopy);
+    });
+
+    document.addEventListener("click", async (event) => {
+      const target = event.target;
+      if (target.matches("[data-copy]")) {
+        const text = $(target.dataset.copy).textContent;
+        await navigator.clipboard.writeText(text);
+        const old = target.textContent;
+        target.textContent = "已複製";
+        setTimeout(() => target.textContent = old, 900);
+      }
+      if (target.matches("[data-add-field]")) {
+        addField(target.dataset.addField);
+      }
+      if (target.matches("[data-update-field]")) {
+        updateField(target.dataset.updateField);
+      }
+      if (target.matches("[data-delete-field]")) {
+        deleteField(target.dataset.deleteField);
+      }
+      if (target.matches("[data-delete-sale]")) {
+        deleteSale(Number(target.dataset.deleteSale));
+      }
+    });
+
+    ["productName", "condition"].forEach((id) => {
+      $(id).addEventListener("input", generateCopy);
+      $(id).addEventListener("change", generateCopy);
+    });
+
+    ["modeName", "purchaseAmount", "purchaseRate", "cardMultiplier", "proxyFee", "packageCost", "targetMargin", "platformRate", "capsuleRate", "capsuleMultiplier", "capsuleProxyFee", "capsulePackageCost", "capsuleMargin", "capsulePlatformRate"].forEach((id) => {
+      $(id).addEventListener("input", calcPrice);
+    });
+
+    ["salePrice", "receivedAmount", "saleCost"].forEach((id) => {
+      $(id).addEventListener("input", updateSaleProfit);
+    });
+
+    $("generateCopy").addEventListener("click", generateCopy);
+    $("calcPrice").addEventListener("click", calcPrice);
+    $("saveMode").addEventListener("click", () => {
+      const index = Number($("modeSelect").value || 0);
+      priceModes[index] = collectMode();
+      savePriceModes();
+      calcPrice();
+    });
+    $("loadMode").addEventListener("click", () => {
+      const index = Number($("modeSelect").value || 0);
+      setPricingInputs(priceModes[index] || defaultPriceMode());
+    });
+    $("applyOverseas").addEventListener("click", () => {
+      $("cardMultiplier").value = 1.05;
+      $("targetMargin").value = 15;
+      $("proxyFee").value = 5;
+      $("packageCost").value = 8;
+      calcPrice();
+    });
+    $("applyDomestic").addEventListener("click", () => {
+      $("cardMultiplier").value = 1;
+      $("targetMargin").value = 10;
+      $("proxyFee").value = 0;
+      $("packageCost").value = 8;
+      calcPrice();
+    });
+    $("applyPrivate").addEventListener("click", () => {
+      $("cardMultiplier").value = 1.02;
+      $("targetMargin").value = 2;
+      $("proxyFee").value = 5;
+      $("packageCost").value = 8;
+      calcPrice();
+    });
+    $("addSale").addEventListener("click", addSale);
+    $("usePricingCost").addEventListener("click", () => {
+      $("saleCost").value = $("productCost").value || 0;
+      updateSaleProfit();
+    });
+    $("clearSales").addEventListener("click", () => {
+      sales = [];
+      saveSales();
+      renderSales();
+    });
+    $("resetDefaults").addEventListener("click", () => {
+      optionStore = cloneDefaults();
+      saveOptions();
+      renderAllFields();
+      generateCopy();
+    });
+    $("exportData").addEventListener("click", exportAllData);
+    $("importData").addEventListener("click", importAllData);
+    $("clearBackupText").addEventListener("click", () => {
+      $("backupText").value = "";
+    });
+
+    renderAllFields();
+    generateCopy();
+    calcPrice();
+    renderSales();
+    updateSaleProfit();
+  </script>
+</body>
+</html>
